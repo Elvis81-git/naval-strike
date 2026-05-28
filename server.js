@@ -120,16 +120,24 @@ function broadcastRoomUpdate(roomCode) {
 // 新增一筆戰報日誌
 function addLog(room, message, type = 'info') {
   const timestamp = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+  const currentRound = (room.status === 'PLAYING' || room.status === 'FINISHED') ? room.roundNumber : null;
   const logEntry = {
     id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     timestamp,
     message,
     type,
+    round: currentRound,
   };
   room.logs.push(logEntry);
-  // 最多保留 150 筆紀錄
-  if (room.logs.length > 150) {
-    room.logs.shift();
+  
+  if (room.status === 'PLAYING' || room.status === 'FINISHED') {
+    // 進入戰鬥/結束後，只保留當前及上一回合的日誌，其餘（包含大廳/部署期）的日誌均可清除
+    room.logs = room.logs.filter(log => log.round !== null && log.round >= room.roundNumber - 1);
+  } else {
+    // 大廳/部署階段，最多保留 150 筆紀錄
+    if (room.logs.length > 150) {
+      room.logs.shift();
+    }
   }
 }
 

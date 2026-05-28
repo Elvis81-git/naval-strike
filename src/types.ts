@@ -45,6 +45,7 @@ export interface CombatLog {
   timestamp: string;
   message: string;
   type: 'info' | 'attack' | 'elimination' | 'system' | 'victory';
+  round?: number | null;
 }
 
 export interface Room {
